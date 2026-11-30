@@ -1,0 +1,16 @@
+hcpcs_cd,short_description,fee_schedule_type,allowed_amount_per_unit,demo_max_units_per_day,patient_cost_sharing,effective_start_dt,effective_end_dt
+99213,"Established patient office visit, low complexity",PFS,88.8,1,Y,2024-01-01,2024-12-31
+99213,"Established patient office visit, low complexity",PFS,88.8,1,Y,2025-01-01,2025-12-31
+99213,"Established patient office visit, low complexity",PFS,91.46,1,Y,2026-01-01,2026-12-31
+99214,"Established patient office visit, moderate complexity",PFS,125.94,1,Y,2024-01-01,2024-12-31
+99214,"Established patient office visit, moderate complexity",PFS,125.94,1,Y,2025-01-01,2025-12-31
+99214,"Established patient office visit, moderate complexity",PFS,129.72,1,Y,2026-01-01,2026-12-31
+80053,Comprehensive metabolic panel (lab),CLFS,10.56,1,N,2024-01-01,2024-12-31
+80053,Comprehensive metabolic panel (lab),CLFS,10.56,1,N,2025-01-01,2025-12-31
+80053,Comprehensive metabolic panel (lab),CLFS,10.88,1,N,2026-01-01,2026-12-31
+93000,"Electrocardiogram, 12-lead, with interpretation and report",PFS,14.73,1,Y,2024-01-01,2024-12-31
+93000,"Electrocardiogram, 12-lead, with interpretation and report",PFS,14.73,1,Y,2025-01-01,2025-12-31
+93000,"Electrocardiogram, 12-lead, with interpretation and report",PFS,15.17,1,Y,2026-01-01,2026-12-31
+97110,"Therapeutic exercise, each 15 minutes",PFS,24.39,6,Y,2024-01-01,2024-12-31
+97110,"Therapeutic exercise, each 15 minutes",PFS,24.39,6,Y,2025-01-01,2025-12-31
+97110,"Therapeutic exercise, each 15 minutes",PFS,25.12,6,Y,2026-01-01,2026-12-31

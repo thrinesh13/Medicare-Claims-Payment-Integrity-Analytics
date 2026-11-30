@@ -1,0 +1,17 @@
+code_set,code,default_group_cd,description,category
+CARC,1,PR,Deductible Amount,cost_sharing
+CARC,2,PR,Coinsurance Amount,cost_sharing
+CARC,45,CO,Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement.,contractual
+CARC,253,CO,Sequestration - reduction in federal payment,contractual
+CARC,4,CO,The procedure code is inconsistent with the modifier used.,coding
+CARC,16,CO,Claim/service lacks information or has submission/billing error(s).,missing_information
+CARC,18,CO,Exact duplicate claim/service,duplicate
+CARC,24,CO,Charges are covered under a capitation agreement/managed care plan.,eligibility
+CARC,26,CO,Expenses incurred prior to coverage.,eligibility
+CARC,27,CO,Expenses incurred after coverage terminated.,eligibility
+CARC,29,CO,The time limit for filing has expired.,timely_filing
+CARC,50,CO,These are non-covered services because this is not deemed a 'medical necessity' by the payer.,medical_necessity
+CARC,151,CO,Payment adjusted because the payer deems the information submitted does not support this many/frequency of services.,units_frequency
+CARC,B7,CO,This provider was not certified/eligible to be paid for this procedure/service on this date of service.,provider_enrollment
+RARC,M127,,Missing patient medical record for this service.,remark
+RARC,MA63,,Missing/incomplete/invalid principal diagnosis.,remark
