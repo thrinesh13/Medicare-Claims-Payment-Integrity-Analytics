@@ -1,6 +1,6 @@
 # 🏥 Medicare Claims Payment Integrity Analytics
 
-End-to-end healthcare claims analytics project using SQL, Python and Power BI to investigate rising Medicare Part B claim denials, evaluate prepayment claim edits built from Medicare billing rules, and identify providers and overpayments for recovery.
+End-to-end healthcare claims analytics project using SQL, Python and Power BI to validate Medicare Part B claims data, investigate rising claim denials, evaluate prepayment claim edits built from Medicare billing rules, and identify providers and overpayments for recovery.
 
 ![Power BI report: Summary page](assets/01_summary.png)
 
@@ -15,14 +15,14 @@ A Medicare Part B claims payer's denial rate rose from **6.3% in 2025 to 8.2% in
 
 Prepayment claim edits can stop improper payments before they happen, but only if they are accurate enough not to deny valid claims. Across Medicare, CMS estimates **8.44% of Part B payments ($9.62B) were improper in FY2025** ([CMS CERT](https://www.cms.gov/CERT/)).
 
-This project analyzes the payer's claims, eligibility, provider and remittance data to:
+This project analyzes the payer's claims, beneficiary eligibility, provider and remittance data to:
 
 1. Investigate what is driving the rise in denials.
-2. Evaluate how accurately edits built from Medicare billing rules catch improper claims.
+2. Evaluate how accurately edits built from Medicare billing and eligibility rules catch improper claims.
 3. Determine which edits can deny claims automatically and which need manual review.
 4. Identify which providers need education and which paid claims to recover.
 
-**Data:** synthetic Medicare Part B healthcare claims data modeled on CMS file layouts: 23,980 professional claims, 2,200 members, 120 providers and the 835 remittance, Jan 2025 to Jun 2026.
+**Data:** synthetic Medicare Part B claims data modeled on CMS file layouts (DE-SynPUF, NPPES, X12 835) with no PHI: 23,980 professional claims, 2,200 beneficiaries, 120 providers and the 835 remittance, Jan 2025 to Jun 2026.
 
 **Quick read:** [STAR.md](STAR.md) · **Business context and definitions:** [PROJECT_GUIDE.md](PROJECT_GUIDE.md) covers how Part B claims are paid and reviewed, and the terms and KPIs behind this analysis.
 
@@ -30,7 +30,7 @@ This project analyzes the payer's claims, eligibility, provider and remittance d
 
 ## 📈 Key Findings
 
-* **Denials are rising across the board:** up in 7 of 8 denial reasons, and half of all denials need medical records to resolve.
+* **Denials are rising across the board:** up in 7 of 8 denial reasons, with therapeutic exercise (97110) denied most at 11.6%, and half of all denials need medical records to resolve.
 * **In a backtest on past claims, edits catch 82% of improper claims before payment**, at 93.3% precision.
 * **Only 6 of 10 edits are accurate enough to automate.** Routing the other 4 to manual review cuts wrongful denials from 99 to 4.
 * **Routing cuts modeled review cost by 42%**, because fewer claims need a reviewer.
@@ -87,18 +87,33 @@ This project analyzes the payer's claims, eligibility, provider and remittance d
 ```mermaid
 flowchart LR
     A[10 raw extracts<br/>claims, eligibility,<br/>providers, 835] -->|Python| B[(stg<br/>cleaned)]
-    B -->|SQL| C[(core<br/>trusted tables)]
+    B -->|SQL| C[(core<br/>validated tables)]
     C -->|SQL| D[(mart<br/>outcomes, edits,<br/>provider risk)]
     D --> E[Power BI report<br/>5 pages]
 ```
 
-1. **Data cleaning (Python):** standardized 10 raw extracts and removed 581 overlapping rows.
-2. **Data modeling (SQL):** built trusted claim, member, provider and remittance tables, repaired 35 member IDs and 41 NPIs, and relinked 113 payments.
-3. **Root cause analysis (SQL):** broke down denials by quarter, procedure, specialty and denial reason (CARC).
-4. **Edit development (SQL):** turned 10 Medicare billing rules into prepayment edits, scored with precision and recall.
+1. **Data cleaning (Python):** profiled and standardized 10 raw extracts and loaded them to PostgreSQL.
+2. **Data modeling (SQL):** built validated claim, beneficiary, provider and remittance tables (see Data Quality below).
+3. **Denial trend analysis (SQL):** broke down denials by quarter, procedure (HCPCS), specialty and denial reason (CARC).
+4. **Edit development (SQL):** turned 10 Medicare billing and eligibility rules into prepayment edits, scored with precision and recall.
 5. **Routing (DAX):** auto-denied claims from edits at 98%+ precision, sent the rest to review and modeled review cost.
 6. **Providers and recovery (SQL):** found peer outliers with a z-test and ranked paid claims for recovery.
 7. **Reporting (Power BI):** built a star schema and DAX measures for claims operations, payment integrity and provider relations teams.
+
+### ✅ Data Quality and Controls
+
+Denial rates, edit scores and the recovery worklist all depend on each claim linking to the right beneficiary, provider and payment, so these controls run before any analysis.
+
+| Control | Exception it catches | Result |
+|---|---|---|
+| **Deduplication** | Quarterly files that repeat the last 3 days of the prior quarter, and duplicate enrollment and 835 rows | 581 overlapping claim rows and 61 duplicate rows removed |
+| **Schema mapping** | 2026 extracts with renamed columns and changed date and flag formats | Both years load into one consistent layout |
+| **Profiling** | Missing diagnoses and charges, and service dates after receipt | Counted rather than removed, so gaps stay visible |
+| **NPI validation** | Invalid check digits, plus digit swaps the check digit can't detect | 41 NPIs repaired from the payer's 835 |
+| **Key repair** | Broken beneficiary IDs and service dates | 35 of 36 beneficiary IDs and 29 service dates fixed, each with a repair flag |
+| **Payment relinking** | 835 payments with no claim number | 113 of 118 relinked only when exactly one claim matched. The rest are held for review, not guessed |
+| **Database constraints** | Orphan keys, and paid amounts above the allowed amount | Enforced with foreign keys and check constraints |
+| **Reconciliation** | Rows lost or duplicated between layers | Row counts tie out from staging to core to mart |
 
 **Tech stack:** PostgreSQL · SQL · Python (pandas) · Power BI (DAX, Power Query) · Jupyter Notebook
 
